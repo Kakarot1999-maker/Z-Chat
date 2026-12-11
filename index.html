@@ -1034,18 +1034,33 @@
     const db = getDatabase(app);
 
     // ================= تسجيل دخول صامت (Anonymous Auth) لتأمين القاعدة لاحقًا =================
-    const auth = getAuth(app);
     let myAuthUid = null;
     let resolveAuthReady;
     const authReady = new Promise((res) => { resolveAuthReady = res; });
     let authReadySettled = false;
     const settleAuthReady = () => { if (!authReadySettled) { authReadySettled = true; resolveAuthReady(); } };
-    onAuthStateChanged(auth, (user) => {
-        myAuthUid = user ? user.uid : null;
+    try {
+        const auth = getAuth(app);
+        onAuthStateChanged(auth, (user) => {
+            myAuthUid = user ? user.uid : null;
+            settleAuthReady();
+        });
+        signInAnonymously(auth).catch((e) => {
+            console.error('anon auth failed', e);
+            alert('AUTH ERROR (تشخيص مؤقت): ' + (e.code || '?') + ' | ' + (e.message || e));
+            settleAuthReady();
+        });
+    } catch (e) {
+        console.error('anon auth setup threw', e);
+        alert('AUTH SETUP ERROR (تشخيص مؤقت): ' + (e.name || '?') + ' | ' + (e.message || e));
         settleAuthReady();
-    });
-    signInAnonymously(auth).catch((e) => { console.error('anon auth failed', e); settleAuthReady(); });
-    setTimeout(settleAuthReady, 8000); // أمان: ما نستناش للأبد لو النت مقطوع
+    }
+    setTimeout(() => {
+        if (!authReadySettled) {
+            alert('AUTH TIMEOUT (تشخيص مؤقت): مفيش نجاح ولا فشل بعد 8 ثواني');
+        }
+        settleAuthReady();
+    }, 8000); // أمان: ما نستناش للأبد لو النت مقطوع
 
     // ================= ثوابت =================
     const OWNER_ID = "Kakarot_San1999";
