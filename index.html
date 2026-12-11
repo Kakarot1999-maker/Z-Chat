@@ -1047,20 +1047,13 @@
         });
         signInAnonymously(auth).catch((e) => {
             console.error('anon auth failed', e);
-            alert('AUTH ERROR (تشخيص مؤقت): ' + (e.code || '?') + ' | ' + (e.message || e));
             settleAuthReady();
         });
     } catch (e) {
         console.error('anon auth setup threw', e);
-        alert('AUTH SETUP ERROR (تشخيص مؤقت): ' + (e.name || '?') + ' | ' + (e.message || e));
         settleAuthReady();
     }
-    setTimeout(() => {
-        if (!authReadySettled) {
-            alert('AUTH TIMEOUT (تشخيص مؤقت): مفيش نجاح ولا فشل بعد 8 ثواني');
-        }
-        settleAuthReady();
-    }, 8000); // أمان: ما نستناش للأبد لو النت مقطوع
+    setTimeout(settleAuthReady, 8000); // أمان: ما نستناش للأبد لو النت مقطوع
 
     // ================= ثوابت =================
     const OWNER_ID = "Kakarot_San1999";
